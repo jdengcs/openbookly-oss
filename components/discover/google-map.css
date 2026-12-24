@@ -1,0 +1,5 @@
+.ob-google-map img{max-width:none}
+.ob-google-map .gm-style{color:#252927}
+.ob-google-poi-status{position:absolute;left:50%;bottom:35px;transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:9px;max-width:min(380px,calc(100% - 40px));padding:12px 15px;border:1px solid #e5e6dc;border-radius:12px;background:#fffefa;box-shadow:0 4px 20px #283b2c1a;color:#596453;font-size:12px;line-height:1.6}
+.ob-google-poi-status>svg{flex-shrink:0}.ob-google-poi-status>button{border:0;background:none;color:inherit;display:grid;place-items:center;padding:5px;margin-left:4px;cursor:pointer;flex-shrink:0}.ob-google-poi-status.is-error{color:#91452f;background:#fff6ed;border-color:#edd9cb}
+@media(max-width:700px){.ob-google-poi-status{bottom:92px;max-width:calc(100% - 30px);font-size:11px}}

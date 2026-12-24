@@ -1,0 +1,10 @@
+.ob-google-search-wrap{width:100%;max-width:660px;min-width:0;position:relative}
+.ob-google-search-form{display:flex;align-items:center;gap:8px;width:100%;min-height:48px}
+.ob-google-autocomplete{flex:1;min-width:0}
+.ob-google-autocomplete gmp-place-autocomplete{display:block;width:100%;color-scheme:light;--gmp-mat-color-surface:#fff;--gmp-mat-color-on-surface:#293530;border-radius:12px}
+.ob-google-search-status{font-size:12px;color:#75816f;display:flex;align-items:center;gap:6px}
+.ob-google-search-error{position:absolute;left:0;right:0;top:100%;z-index:80;padding:10px 14px;background:#fff5ef;border:1px solid #f0c8b4;border-radius:10px;font-size:12px;display:flex;gap:12px;align-items:center}
+.ob-google-search-results{margin:0 14px 22px;min-width:0}
+.ob-google-search-results gmp-place-search{display:block;width:100%;color-scheme:light}
+.ob-native-google-discover .ob-results-scroll[hidden]{display:none}
+@media(max-width:700px){.ob-google-search-wrap{grid-column:1/-1;grid-row:2;max-width:none}.ob-google-search-form{min-height:46px}.ob-google-search-results{margin:0 10px 18px}.ob-google-search-error{position:relative}}

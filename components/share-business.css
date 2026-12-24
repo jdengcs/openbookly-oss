@@ -1,0 +1,12 @@
+.ob-business-share{min-width:0;max-width:100%;color:var(--ob-ink,#2b322f)}
+.ob-business-share .ob-share-business-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:11px 12px;border:1px solid #d9dcd0;border-radius:9px;background:#fffefa;color:#526457;font:inherit;font-size:12px;font-weight:550;line-height:1.5;cursor:pointer;white-space:nowrap}
+.ob-business-share .ob-share-business-button:hover{background:#f0f1e8}
+.ob-business-share .ob-share-business-button:focus-visible{outline:3px solid #de825e;outline-offset:3px}
+.ob-business-share .ob-share-business-button:disabled{opacity:.65;cursor:default}
+.ob-business-share .ob-share-feedback{font-size:11px;line-height:1.6;margin-top:8px;max-width:320px;color:#526457;overflow-wrap:anywhere}
+.ob-business-share .ob-share-feedback:empty{display:none}
+.ob-share-manual{display:block;margin-top:10px;font-size:11px;line-height:1.5}
+.ob-share-manual>span{display:block;margin-bottom:5px}
+.ob-share-manual textarea{display:block;width:100%;max-width:100%;padding:9px;border:1px solid #d9dcd0;border-radius:8px;background:#fffefa;color:#526457;font:inherit;font-size:12px;line-height:1.5;resize:vertical;overflow-wrap:anywhere}
+.ob-share-manual textarea:focus-visible{outline:2px solid #de825e!important;outline-offset:2px}
+@media(max-width:760px){.ob-share-manual textarea{font-size:16px}}

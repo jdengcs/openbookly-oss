@@ -1,0 +1,114 @@
+name: Verify Openbookly
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Node 22 · application and database checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Audit dependency vulnerabilities and registry signatures
+        run: npm run check:dependencies
+
+      - name: Install checksum-pinned secret scanner
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/openbookly-gitleaks"
+          cd "$RUNNER_TEMP/openbookly-gitleaks"
+          curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
+            --output gitleaks.tar.gz \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz' | sha256sum --check --strict
+          tar --extract --gzip --file gitleaks.tar.gz gitleaks
+          echo "$RUNNER_TEMP/openbookly-gitleaks" >> "$GITHUB_PATH"
+
+      - name: Scan secrets in full Git history and current source
+        run: npm run check:secrets
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Generate route types
+        run: npx next typegen
+
+      - name: Check types
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Verify SQL migrations and authorization
+        run: npm run test:db
+
+      # This job intentionally receives no provider credentials. A fresh
+      # checkout must build and keep the public directory available.
+      - name: Build without provider secrets
+        run: npm run build
+
+      - name: Verify production startup without provider secrets
+        shell: bash
+        run: |
+          npm start -- --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/openbookly-start.log" 2>&1 &
+          openbookly_server_pid=$!
+          trap 'kill "$openbookly_server_pid" 2>/dev/null || true' EXIT
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const origin = 'http://127.0.0.1:3100';
+          let ready = false;
+          for (let attempt = 0; attempt < 30; attempt++) {
+            try {
+              const response = await fetch(origin, { signal: AbortSignal.timeout(3000) });
+              if (response.ok) { ready = true; break; }
+            } catch {}
+            await new Promise(resolve => setTimeout(resolve, 1000));
+          }
+          assert.ok(ready, 'Production server did not become ready.');
+          for (const path of ['/', '/dashboard', '/handler/sign-in']) {
+            const response = await fetch(origin + path, { signal: AbortSignal.timeout(15000) });
+            assert.equal(response.status, 200, `${path} must remain available without provider setup.`);
+            const html = await response.text();
+            assert.match(html, /openbookly/i, `${path} must render the application.`);
+            if (path !== '/') assert.match(html, /sign-in is being connected/i, `${path} must explain the setup state.`);
+            console.log(`PASS ${path}`);
+          }
+          const account = await fetch(origin + '/api/businesses');
+          assert.equal(account.status, 503, 'Unconfigured owner APIs must return a controlled setup response.');
+          assert.equal((await account.json()).code, 'setup_required');
+          console.log('PASS controlled owner API setup response');
+          JS
+          npm run check:seo -- http://127.0.0.1:3100
+
+      - name: Show startup logs on failure
+        if: failure()
+        run: |
+          if [ -f "$RUNNER_TEMP/openbookly-start.log" ]; then
+            cat "$RUNNER_TEMP/openbookly-start.log"
+          fi
