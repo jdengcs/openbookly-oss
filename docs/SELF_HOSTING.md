@@ -11,7 +11,7 @@ The project is not actively maintained. Provider consoles, prices, and model nam
 | None | Public map and search through OpenStreetMap tiles and Photon | n/a |
 | Supabase | Accounts, business claims, knowledge, saved conversations, limits, analytics, billing state | Owner and chat features return `503 setup_required` |
 | OpenAI | AI answers and moderation | Chat explains that the assistant is not connected |
-| Google Cloud (Maps Platform) | Google basemap, native place search, official place cards | The OpenStreetMap fallback is used |
+| Google Cloud (Maps Platform), recommended | Google basemap, native place search and autocomplete, official place cards | The plainer OpenStreetMap fallback is used |
 | Stripe | $20/month Premium subscriptions | Premium checkout is unavailable; Free keeps working |
 | An SMTP provider (for example Resend) | Reliable Supabase Auth email delivery | Supabase's limited built-in email service is used |
 | Vercel | Hosting | See [Hosting elsewhere](#hosting-elsewhere) |
@@ -78,16 +78,16 @@ Chat generations are sent with `store: true`, so requests and responses are reta
 
 Before you accept real payments, check that your hosting plan permits commercial use and that you can actually deliver the service you are selling.
 
-## 6. Google Maps (optional)
+## 6. Google Maps (recommended)
 
-Google mode needs a Google Cloud project with **active billing** and two separately restricted keys.
+Google Maps is the experience the interface was designed around, and the fallback map is noticeably plainer. Google mode needs a Google Cloud project with **active billing** and two separately restricted keys. Billing is pay as you go with a monthly no-charge allowance, so a small site may never be charged, but a billing account must be open and linked to the project.
 
 | Variable | Restrictions |
 | --- | --- |
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Browser key. HTTP referrers: your production origin and `http://localhost:3000/*`. APIs: Maps JavaScript API, Places UI Kit, Places API (New). |
 | `GOOGLE_MAPS_API_KEY` | Server key. APIs: Places API (New) and Geocoding API. Never expose it. |
 | `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` | Optional raster map ID if you want a Cloud-styled map, for example with denser place icons. |
-| `NEXT_PUBLIC_GOOGLE_MAPS_ENABLED` | Set to `true` only after both keys work. Requires a rebuild. |
+| `NEXT_PUBLIC_GOOGLE_MAPS_ENABLED` | `true` in `.env.example`, so Google mode turns on once both keys are set. Set `false` to force the OpenStreetMap fallback. Requires a rebuild. |
 
 Read [GOOGLE_MAPS.md](GOOGLE_MAPS.md) before enabling it. Two points matter most:
 
@@ -135,7 +135,7 @@ Ownership claims are self-attested. Handle disputes yourself: there is no automa
 
 | Symptom | Likely cause |
 | --- | --- |
-| Google's dialog "This page can't load Google Maps correctly" with a dimmed "For development purposes only" map | Open the browser console for the exact error. `BillingNotEnabledMapError` means billing is not active on the Cloud project, which also happens when a Google Cloud free trial ends without upgrading to a paid account. `RefererNotAllowedMapError` means the page's origin is not in the browser key's referrer list. `ApiNotActivatedMapError` means a required API is not enabled. |
+| Google's dialog "This page can't load Google Maps correctly" with a dimmed "For development purposes only" map | Open the browser console for the exact error. `BillingNotEnabledMapError` means billing is not active on the Cloud project: the project must be linked to a billing account that is open, and a payment method on your Google account is not enough. It also happens when a Google Cloud free trial ends without upgrading to a paid account. `RefererNotAllowedMapError` means the page's origin is not in the browser key's referrer list. `ApiNotActivatedMapError` means a required API is not enabled. |
 | You want the map back without paying Google | Set `NEXT_PUBLIC_GOOGLE_MAPS_ENABLED=false` and redeploy. The OpenStreetMap fallback takes over. |
 | `503` with `setup_required` | The provider behind that feature is not configured. The message names which one. |
 | `403 invalid_origin` on writes | The request origin does not match `NEXT_PUBLIC_APP_URL`. |

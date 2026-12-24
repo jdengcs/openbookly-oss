@@ -5,7 +5,7 @@ Running this application can cost money at every provider. This page separates w
 | Provider | What the application enforces | What it cannot enforce |
 | --- | --- | --- |
 | OpenAI | Durable reservations against a monthly application budget (`AI_MONTHLY_BUDGET_CENTS`, default $50, maximum $100), a per-business Premium allowance (`AI_PREMIUM_BUSINESS_BUDGET_CENTS`, default $12), and 500 Premium requests per business per 24-hour window | Usage of the same key outside this application. Set a hard project budget in the OpenAI console as well |
-| Google Maps | Every server-side Google request reserves one slot from a shared maximum of 150 per UTC day | Browser map loads, autocomplete, place search, and place cards. These are billed to your key and bypass the server counter |
+| Google Maps | Every server-side Google request reserves one slot from a shared maximum of 150 per UTC day | Browser map loads, autocomplete, place search, and place cards. These are billed to your key and bypass the server counter. Google's price list includes a monthly no-charge allowance per product (10,000 map loads when last checked in December 2026) |
 | Stripe | Live checkout stays off until `BILLING_LAUNCH_ENABLED=true` | Stripe's processing fees on real payments |
 | Supabase | Bounded row growth through rate limits, per-record size limits, and scheduled cleanup | Plan quotas. A free project can be restricted or paused when its quotas are reached |
 | Hosting | Nothing | Function, bandwidth, and build limits, and whether your plan permits commercial use |

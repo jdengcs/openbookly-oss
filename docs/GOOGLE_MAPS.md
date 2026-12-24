@@ -1,12 +1,21 @@
 # Google Maps integration
 
-Google mode is explicitly disabled unless `NEXT_PUBLIC_GOOGLE_MAPS_ENABLED=true` and both API keys are configured. Missing configuration keeps the OpenStreetMap/Photon fallback. A Google outage does not silently display Google Places content on a different basemap.
+Google Maps is the recommended configuration and the experience the interface was designed around: Google's basemap and native business points, autocomplete, ranked place search, and the official place card. The OpenStreetMap/Photon fallback is a plainer mode that lets the application run with no Google account.
+
+Google mode is on only when `NEXT_PUBLIC_GOOGLE_MAPS_ENABLED=true` and both API keys are configured. Missing configuration keeps the fallback. A Google outage does not silently display Google Places content on a different basemap.
+
+## Billing and price, in short
+
+- Google requires an **active billing account** linked to the Cloud project, even when usage stays inside the no-charge allowance. A payment method on your Google account is not enough: the project must be linked to a billing account that is open and in good standing.
+- Pricing is pay as you go, with no monthly fee. When this was last checked (December 2026) Google's price list gave each of these a monthly no-charge allowance of 10,000: map loads, Places UI Kit queries, and autocomplete requests. ID-only place search and place details were unlimited. Confirm on the [current price list](https://developers.google.com/maps/billing-and-pricing/pricing).
+- A Google Cloud free trial closes its billing account when its credit or time runs out. Maps then fails with `BillingNotEnabledMapError` until the account is upgraded to a paid one, and Google may delete trial resources after a grace period.
+- Google's no-billing [Maps Demo Key](https://developers.google.com/maps/billing-and-pricing/demo-key-setup) is for prototyping only. It allows about 100 requests per API per day, omits user photos and reviews, and is not intended for production.
 
 Google mode needs a Cloud project with active billing. Unit tests use synthetic provider fixtures and do not prove that an account is ready; verify the real basemap, place search, and place card in a browser after enabling it.
 
 ## Configuration and cost boundaries
 
-- `NEXT_PUBLIC_GOOGLE_MAPS_ENABLED=false` by default; set true only after both keys work.
+- `NEXT_PUBLIC_GOOGLE_MAPS_ENABLED`: `.env.example` sets it to `true`, so Google mode turns on once the keys below are present. Leave it unset or set `false` to force the OpenStreetMap fallback. It is read at build time.
 - `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`: browser key restricted to the production/approved development website referrers and Maps JavaScript, Places API (New), and Places UI Kit (`placewidgets.googleapis.com`).
 - `GOOGLE_MAPS_API_KEY`: server-only key restricted to Places API (New) and Geocoding API. Never expose it in a public variable or provider error message.
 - `GOOGLE_MAPS_DAILY_REQUESTS=150`: optional lower server allowance; code clamps any configured increase to 150. Every server search, geocoder, detail, and coordinate refresh reserves one request from a shared durable UTC-day Supabase counter before making the call. Missing database or exhausted limits stop the call. Failures also consume their reservation; no automatic retry.

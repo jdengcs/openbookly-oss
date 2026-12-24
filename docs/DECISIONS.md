@@ -4,7 +4,7 @@ These are intentional constraints, not placeholders to undo without a reason. Th
 
 | Decision | Why | Revisit when |
 | --- | --- | --- |
-| Default Google map and native business points | Visitors expect Google's familiar map and business information. Google mode requires explicit activation and restricted keys | Provider terms, cost, or account availability change |
+| Default Google map and native business points | Visitors expect Google's familiar map and business information. Google mode turns on when its restricted keys are configured; without them the fallback is used | Provider terms, cost, or account availability change |
 | Official Google Places UI Kit card with an adjacent Ask section | Google renders the familiar business card and its attribution; Openbookly adds the business-specific conversation | Stable UI Kit supports another useful configuration. Do not replace it with a bespoke imitation |
 | OpenStreetMap, Photon, and Leaflet as the configuration fallback | Real worldwide places stay available without a Google account; raster rendering avoids a WebGL requirement | A contracted fallback is justified by traffic. Never mix Google data with another provider's map |
 | Native Google autocomplete and Essentials search-result widgets | Matching and ranking stay with Google; viewport bias and restriction remain provider-native; the camera follows Google's result type for cities and postal codes | Widget availability or a deliberate provider or cost change |

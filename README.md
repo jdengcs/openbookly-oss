@@ -37,13 +37,14 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. With an empty `.env.local` the public map already works through the OpenStreetMap fallback. Sign-in, business claims, knowledge, AI answers, and billing each stay unavailable with an explicit setup message until you configure the provider behind them. Nothing is faked.
+Open http://localhost:3000. With an empty `.env.local` the public map already works through the OpenStreetMap fallback. Add your two Google Maps keys to get the full Google map, search, and place cards. Sign-in, business claims, knowledge, AI answers, and billing each stay unavailable with an explicit setup message until you configure the provider behind them. Nothing is faked.
 
 ## Run your own instance
 
 [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) walks through each provider, every environment variable, the database migrations, and a checklist to complete before you invite real users. Read it before deploying. In particular:
 
 - Set `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_SUPPORT_EMAIL` to your own domain and inbox.
+- For the best experience, configure Google Maps with your own keys. It is the map the interface was designed around; the OpenStreetMap fallback is a plainer no-account mode. See [docs/GOOGLE_MAPS.md](docs/GOOGLE_MAPS.md).
 - Nobody is a platform administrator until you set `PLATFORM_ADMIN_EMAILS`.
 - The privacy policy and terms in `app/privacy` and `app/terms` describe how this code behaves. They are starting points, not legal advice. Replace them with your own before going live.
 - Provider usage costs money. See [docs/COST_CONTROLS.md](docs/COST_CONTROLS.md) for what the application limits and what it cannot limit.
